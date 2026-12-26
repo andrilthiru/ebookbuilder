@@ -40,3 +40,6 @@ Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder
 
 ## Third-party artwork
 - Kolam theme ornament: Pngtree item 15396985 "colorful deepavali kolam patterns", Premium licence (Personal Commercial) held by Andril Thirumaran. File: `assets/kolam-pngtree-15396985.webp` (also embedded in `js/themes.js`).
+
+## Publishing an update
+Change the `?v=` date on the file links in `index.html`, so browsers fetch the new files straight away.

@@ -3,7 +3,8 @@ window.EBCompose = (function () {
   let cache = null;
   async function sources() {
     if (cache) return cache;
-    const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
+    const V = document.querySelector('script[src*="compose.js"]')?.src.split('?')[1] || '';   // same version tag as index.html
+    const get = u => fetch(u + (V ? '?' + V : '')).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
     const [base, extra, reader, ambient] = await Promise.all([get('css/reader-base.css'), get('css/reader-extra.css'), get('js/reader.js'), get('js/ambient.js')]);
     return (cache = { base, extra, reader, ambient });
   }

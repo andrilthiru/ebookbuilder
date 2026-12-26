@@ -77,5 +77,7 @@ body{--fs:1}
 .done-tick{color:var(--good);font-weight:800}
 .cover .art{max-height:30vh;width:auto;aspect-ratio:16/10}.cover h1{margin-top:4px}
 
-/* Keep Listen in view when the text is longer than the panel. */
-.text>.read{position:sticky;bottom:0;flex:none;z-index:2}
+/* Long text scrolls inside its box, so Listen always stays in view below it. */
+.text>.textbox{flex:0 1 auto;min-height:0;overflow:auto}
+.text>.textbox>*{flex:none}
+.text>.read{flex:none}

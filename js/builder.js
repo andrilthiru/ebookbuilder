@@ -72,7 +72,7 @@
   /* ---------- sidebar ---------- */
   function renderSide() {
     const t = book.type;
-    const sw = th => `<span class="sw" style="background:${th.vars.bg}"><i style="background:${th.vars.btn}"></i><i style="background:${th.vars.accent}"></i><i style="background:${th.vars.card.startsWith('rep') ? '#FFFEF8' : th.vars.card}"></i></span>`;
+    const sw = th => th.preview || `<span class="sw" style="background:${th.vars.bg}"><i style="background:${th.vars.btn}"></i><i style="background:${th.vars.accent}"></i><i style="background:${th.vars.card.startsWith('rep') ? '#FFFEF8' : th.vars.card}"></i></span>`;
     const themeGrid = age => THEMES.filter(x => x.age === age).map(th => `<button class="theme ${book.theme === th.id ? 'on' : ''}" data-theme="${th.id}">${sw(th)}<span class="nm">${esc(th.name)}</span></button>`).join('');
     $('#side').innerHTML = `
       <div class="stack">
@@ -94,6 +94,8 @@
       </div>
       <div class="stack">
         <h3 class="label">Theme</h3>
+        <span class="help">Solid colours</span><div class="themes">${themeGrid('solid')}</div>
+        <span class="help">Gradients</span><div class="themes">${themeGrid('gradient')}</div>
         <span class="help">Tamil &amp; Singapore</span><div class="themes">${themeGrid('tamil')}</div>
         <span class="help">Festive &amp; wedding</span><div class="themes">${themeGrid('festive')}</div>
         <span class="help">All ages</span><div class="themes">${themeGrid('all')}</div>
@@ -103,7 +105,7 @@
       <div class="stack">
         <h3 class="label">Background animation</h3>
         <div class="anim-row">
-          <label class="field"><span>Effect</span><select id="animSel" data-path="anim" data-rerender>${(() => { const th = THEMES.find(x => x.id === book.theme) || THEMES[0]; const def = th.cfg.anim || 'none'; return `<option value="theme" ${!book.anim || book.anim === 'theme' ? 'selected' : ''}>Theme default (${esc(EBAmbient.LIST[def])})</option>` + Object.entries(EBAmbient.LIST).map(([k, v]) => `<option value="${k}" ${book.anim === k ? 'selected' : ''}>${esc(v)}</option>`).join(''); })()}</select></label>
+          <label class="field"><span>Effect</span><select id="animSel" data-path="anim" data-rerender>${(() => { const th = THEMES.find(x => x.id === book.theme) || THEMES[0]; const def = th.cfg.anim || 'none'; return `<option value="theme" ${!book.anim || book.anim === 'theme' ? 'selected' : ''}>Theme default (${esc(th.cfg.themeMotion ? (th.cfg.themeMotionLabel || 'Gentle lamplight') : EBAmbient.LIST[def])})</option>` + Object.entries(EBAmbient.LIST).map(([k, v]) => `<option value="${k}" ${book.anim === k ? 'selected' : ''}>${esc(v)}</option>`).join(''); })()}</select></label>
           <div class="seg" role="group" aria-label="Amount"><button data-dens="calm" class="${book.animDensity !== 'lively' ? 'on' : ''}">Calm</button><button data-dens="lively" class="${book.animDensity === 'lively' ? 'on' : ''}">Lively</button></div>
         </div>
         <p class="help">Animations pause for readers who turn on reduced motion in their device settings.</p>

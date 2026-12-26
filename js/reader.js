@@ -29,6 +29,10 @@
 
   /* ---------- shell ---------- */
   document.body.insertAdjacentHTML('afterbegin', T.scene || '');
+  if (C.themeMotion) document.body.dataset.ebThemeMotion = B.anim === 'none' ? 'off' : 'on';
+  function setThemeView(name) {
+    if (C.themeMotion) document.body.dataset.ebView = name;
+  }
   const app = el('div', 'app'); document.body.appendChild(app);
   const book = el('div', 'book'); app.appendChild(book);
   const top = el('div', 'topbar');
@@ -138,7 +142,7 @@
   /* ---------- views ---------- */
   function setTitle(h) { $('.title', top).innerHTML = h; }
   function showNav(on) { nav.style.visibility = on ? 'visible' : 'hidden'; }
-  function mount(node, back) { stopRead(); pop.classList.remove('show'); stage.innerHTML = ''; if (back) node.classList.add('back'); stage.appendChild(node); stage.scrollTop = 0; }
+  function mount(node, back) { setThemeView(view.name); stopRead(); pop.classList.remove('show'); stage.innerHTML = ''; if (back) node.classList.add('back'); stage.appendChild(node); stage.scrollTop = 0; }
 
   function showCover() {
     view = { name: 'cover' }; useGlossary({});

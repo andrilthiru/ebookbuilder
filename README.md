@@ -8,7 +8,11 @@ Build bilingual (Tamil + English) HTML5 e-books in the browser — single storie
 - **Book types:** one story, or a collection with sections (e.g. Budding Writers / Artistes / Poets) and a contents page.
 - **Content types:** story (paragraphs), script (`Name: line`, `(stage directions)`), poem (lines and stanzas).
 - **Layout:** picture panel on the left, text on the right (or text only). Stacks on phones.
-- **20 themes:** Zari Marquee, Maavilai Thoranam, Jasmine & Marigold, Kalyana Pandal (festive & wedding) · Tamil Collage, Singai Tamil, Kanchi Silk, Village Evening, Kolam (Tamil & Singapore) · Starry Night, Paper Cut, Watercolour Garden, Chalkboard, Rainy Day (all ages) · Toy Blocks, Jungle Safari, Under the Sea (under 10) · Sketch Journal, Comic Panels, Neon Night (teens 13+).
+- **Guided setup:** a five-step builder (look, features, voice, story, create) with a live preview. Opens by itself the first time; later from **Guided setup** at the top. Your current book is kept under Versions.
+- **36 themes:** Tamil & Singapore (including three Valluvar layouts and two Kanchi silk), festive & wedding, all ages, under 10, teens, plus solid colours and gradients.
+- **Pick your own colours:** choose any background, page and button colour. Text colours adjust to stay readable.
+- **AI voice:** makes MP3 narration for a page, a story or the whole book, using your own Microsoft Azure Speech key (Singapore, India and Malaysia Tamil voices) or ElevenLabs key. Keys stay in your browser and are never saved in the project file or an export. Your own MP3s are never replaced.
+- **Reader features:** switch the word bank, text size buttons, progress bar, and stars and confetti on or off.
 - **Book language:** Tamil only (default — every button and message in Tamil) or Tamil + English with a language switch.
 - **Background animations:** bubbles, fireflies, leaves, petals, twinkling stars, sparkles, rain, snow, chalk dust, balloons, clouds, jasmine flowers, flying kites, birds — calm or lively. Turned off for readers who choose reduced motion.
 - **Reader tools:** Tamil/English switch, tap-a-word meanings, word bank, read-aloud (your MP3 or device voice), text size A-/A+, full screen, swipe and arrow keys.
@@ -23,7 +27,10 @@ Settings → Pages → Source: *Deploy from a branch* → Branch: `main`, folder
 ## Files
 - `index.html`, `css/builder.css`, `js/builder.js` — the editor
 - `js/reader.js`, `css/reader-base.css`, `css/reader-extra.css` — the e-book runtime (used by preview and export)
-- `js/themes.js` — theme definitions
+- `js/themes.js`, `js/theme-valluvar.js`, `js/theme-cultural.js`, `js/theme-library.js` — theme definitions
+- `js/custom-theme.js` — pick-your-own colours
+- `js/voice.js` — AI voice
+- `js/wizard.js` — guided setup
 - `js/ambient.js` — background animations
 - `js/compose.js` — builds exports (HTML, website zip, SCORM zips)
 - `samples/nop-sample.json` — sample collection

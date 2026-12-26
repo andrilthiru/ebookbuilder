@@ -2,6 +2,11 @@
    Expects window.BOOK (book data) and window.THEME (one entry of EB_THEMES). */
 (function () {
   const B = window.BOOK, T = window.THEME || { cfg: {} }, C = T.cfg || {};
+  /* Author's choices override the theme's defaults. */
+  const FE = B.features || {};
+  if ('bank' in FE) C.wordBank = FE.bank;
+  if ('celebrate' in FE) C.confetti = C.stars = FE.celebrate;
+  if ('progress' in FE) C.progressBar = FE.progress;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
@@ -41,8 +46,8 @@
     <div class="title"></div>
     <div class="tools">
       ${hasEn ? '<div class="lang" role="group" aria-label="Language"><button data-l="ta">தமிழ்</button><button data-l="both">இரண்டும்</button><button data-l="en">EN</button></div>' : ''}
-      <button class="icon-btn sm" data-act="fs-" aria-label="Smaller text">A-</button>
-      <button class="icon-btn sm" data-act="fs+" aria-label="Larger text">A+</button>
+      ${FE.textsize === false ? '' : `<button class="icon-btn sm" data-act="fs-" aria-label="Smaller text">A-</button>
+      <button class="icon-btn sm" data-act="fs+" aria-label="Larger text">A+</button>`}
       ${C.wordBank ? `<button class="icon-btn" data-act="bank" aria-label="Word bank">${I.book}</button>` : ''}
       <button class="icon-btn" data-act="full" aria-label="Full screen">${I.full}</button>
     </div>`;
@@ -200,7 +205,7 @@
       node.innerHTML = `${showArt ? art(s.p.img, L('page') + ' ' + (s.pi + 1)) : ''}
         <div class="text"><div class="textbox">${s.pi === 0 ? `<p class="line-ta" style="font-family:var(--font-head);color:var(--head-ink)">${esc(st.title_ta)}</p>${st.author ? `<p class="line-en" style="display:block">${esc(st.author)}</p>` : ''}` : ''}
         ${renderText(st.kind, s.p.ta, 'ta')}${renderText(st.kind, s.p.en, 'en')}</div>
-        ${s.p.audio || 'speechSynthesis' in window ? `<button class="read" data-act="read">${I.play}<span>${esc(L('read'))}</span></button>` : ''}</div>`;
+        ${B.voice !== 'off' && (s.p.audio || 'speechSynthesis' in window) ? `<button class="read" data-act="read">${I.play}<span>${esc(L('read'))}</span></button>` : ''}</div>`;
     } else if (s.type === 'act') {
       node = el('section', 'page full'); node.appendChild(renderActivity(s.a, st, keyOf(view.sec, view.i) + '.' + s.k));
     } else {

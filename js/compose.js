@@ -13,7 +13,7 @@ window.EBCompose = (function () {
 
   async function html(book, { start = null, scorm = null } = {}) {
     const src = await sources();
-    const theme = (window.EB_THEMES || []).find(t => t.id === book.theme) || window.EB_THEMES[0];
+    const theme = EBTheme.resolve(book);
     const title = (book.title_ta || 'E-book') + (book.title_en ? ' · ' + book.title_en : '');
     return `<!doctype html><html lang="ta"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -21,7 +21,7 @@ window.EBCompose = (function () {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=${theme.fonts}&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${src.base}\n${src.extra}\n${themeCSS(theme)}</style></head><body>
-<script>window.BOOK=${safeJSON(book)};window.THEME=${safeJSON(theme)};window.START=${safeJSON(start)};window.SCORM=${safeJSON(scorm)};</script>
+<script>window.BOOK=${safeJSON(book)};window.THEME=${safeJSON({ ...theme, css: undefined, preview: undefined })};window.START=${safeJSON(start)};window.SCORM=${safeJSON(scorm)};</script>
 <script>${src.ambient.replace(/<\/script/gi, '<\\/script')}</script>
 <script>${src.reader.replace(/<\/script/gi, '<\\/script')}</script>
 </body></html>`;

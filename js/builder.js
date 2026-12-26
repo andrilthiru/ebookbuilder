@@ -69,6 +69,10 @@
   }
   function pick(accept) { return new Promise(res => { const i = $('#filePick'); i.value = ''; i.accept = accept; i.onchange = () => res(i.files[0]); i.click(); }); }
 
+  /* ---------- reader features (theme default until the author chooses) ---------- */
+  const FEATURES = { bank: ['Word bank button', 'wordBank'], textsize: ['Text size buttons', null], progress: ['Progress bar', 'progressBar'], celebrate: ['Stars and confetti', 'confetti'] };
+  const featureOn = k => book.features && k in book.features ? book.features[k] : FEATURES[k][1] ? !!EBTheme.resolve(book).cfg[FEATURES[k][1]] : true;
+
   /* ---------- sidebar ---------- */
   function renderSide() {
     const t = book.type;
@@ -94,7 +98,8 @@
       </div>
       <div class="stack">
         <h3 class="label">Theme</h3>
-        <span class="help">Solid colours</span><div class="themes">${themeGrid('solid')}</div>
+        <span class="help">Solid colours</span><div class="themes"><button class="theme ${book.theme === 'custom' ? 'on' : ''}" data-theme="custom">${book.theme === 'custom' || book.custom ? sw(EBTheme.custom(book.custom)) : '<span class="sw sw-pick"></span>'}<span class="nm">Pick your own</span></button>${themeGrid('solid')}</div>
+        ${book.theme === 'custom' ? EBTheme.panel(book.custom, 'data-col') : ''}
         <span class="help">Gradients</span><div class="themes">${themeGrid('gradient')}</div>
         <span class="help">Tamil &amp; Singapore</span><div class="themes">${themeGrid('tamil')}</div>
         <span class="help">Festive &amp; wedding</span><div class="themes">${themeGrid('festive')}</div>
@@ -105,10 +110,20 @@
       <div class="stack">
         <h3 class="label">Background animation</h3>
         <div class="anim-row">
-          <label class="field"><span>Effect</span><select id="animSel" data-path="anim" data-rerender>${(() => { const th = THEMES.find(x => x.id === book.theme) || THEMES[0]; const def = th.cfg.anim || 'none'; return `<option value="theme" ${!book.anim || book.anim === 'theme' ? 'selected' : ''}>Theme default (${esc(th.cfg.themeMotion ? (th.cfg.themeMotionLabel || 'Gentle lamplight') : EBAmbient.LIST[def])})</option>` + Object.entries(EBAmbient.LIST).map(([k, v]) => `<option value="${k}" ${book.anim === k ? 'selected' : ''}>${esc(v)}</option>`).join(''); })()}</select></label>
+          <label class="field"><span>Effect</span><select id="animSel" data-path="anim" data-rerender>${(() => { const th = EBTheme.resolve(book); const def = th.cfg.anim || 'none'; return `<option value="theme" ${!book.anim || book.anim === 'theme' ? 'selected' : ''}>Theme default (${esc(th.cfg.themeMotion ? (th.cfg.themeMotionLabel || 'Gentle lamplight') : EBAmbient.LIST[def])})</option>` + Object.entries(EBAmbient.LIST).map(([k, v]) => `<option value="${k}" ${book.anim === k ? 'selected' : ''}>${esc(v)}</option>`).join(''); })()}</select></label>
           <div class="seg" role="group" aria-label="Amount"><button data-dens="calm" class="${book.animDensity !== 'lively' ? 'on' : ''}">Calm</button><button data-dens="lively" class="${book.animDensity === 'lively' ? 'on' : ''}">Lively</button></div>
         </div>
         <p class="help">Animations pause for readers who turn on reduced motion in their device settings.</p>
+      </div>
+      <div class="stack">
+        <h3 class="label">Voice</h3>
+        <label class="field"><span>Reading aloud</span><select id="voiceMode" data-path="voice" data-rerender>${Object.entries(EBVoice.MODES).map(([k, [n]]) => `<option value="${k}" ${(book.voice || 'device') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <p class="help">${EBVoice.MODES[book.voice || 'device'][1]}</p>
+        ${book.voice === 'ai' ? '<button class="btn sm" data-cmd="voice" data-scope="book" style="justify-self:start">Set up and make audio…</button>' : ''}
+      </div>
+      <div class="stack">
+        <h3 class="label">Reader features</h3>
+        ${Object.entries(FEATURES).map(([k, [n]]) => `<label class="row"><input type="checkbox" data-feature="${k}" ${featureOn(k) ? 'checked' : ''}> ${n}</label>`).join('')}
       </div>
       <div class="stack">
         <h3 class="label">${t === 'single' ? 'Story' : 'Contents'} ${t === 'collection' ? `<button class="link" data-add-sec>+ Section</button>` : ''}</h3>
@@ -188,8 +203,10 @@
             <span class="help"><b>Right panel · text</b> — ${help}</span>
             <label class="field"><span>Tamil text</span><textarea class="ta" rows="8" data-path="${pb}.ta" data-live="thumb">${esc(p.ta)}</textarea></label>
             <label class="field en-field"><span>English text (optional — readers get a language switch)</span><textarea rows="4" data-path="${pb}.en">${esc(p.en)}</textarea></label>
-            <div class="field"><span>Narration audio (optional — without it, the device voice reads aloud)</span>
-              <div class="audio-row">${p.audio ? `<audio controls src="${p.audio}"></audio><button class="btn sm danger" data-audio-rm="${pb}">Remove</button>` : `<button class="btn sm" data-audio="${pb}">Add audio (MP3)</button>`}</div></div>
+            <div class="field"><span>${book.voice === 'off' ? 'Narration audio (reading aloud is switched off for this book)' : 'Narration audio (optional — without it, the device voice reads aloud)'}</span>
+              <div class="audio-row">${p.audio ? `<audio controls src="${p.audio}"></audio><button class="btn sm danger" data-audio-rm="${pb}">Remove</button>` : ''}${!p.audio || p.audio_ai ? `<button class="btn sm" data-cmd="voice" data-scope="page">${p.audio ? 'Remake AI voice…' : 'Make AI voice…'}</button>` : ''}${p.audio ? '' : `<button class="btn sm" data-audio="${pb}">Add audio (MP3)</button>`}</div>
+              <p class="help warn" id="staleNote" ${EBVoice.stale(p, st.kind) ? '' : 'hidden'}>The text changed after this audio was made. Remake the AI voice to match.</p>
+              ${book.lang === 'bi' && p.audio_en ? `<span>English audio</span><div class="audio-row"><audio controls src="${p.audio_en}"></audio><button class="btn sm danger" data-audio-rm-en="${pb}">Remove</button></div>` : ''}</div>
           </div>
         </div>
       </div>
@@ -240,12 +257,16 @@
     if (t.dataset.path && t.tagName !== 'SELECT') {
       setP(t.dataset.path, t.value); save();
       if (t.dataset.live === 'h1') { $('#main h1').textContent = t.value; renderSide(); }
-      if (t.dataset.live === 'thumb') { const th = $('.thumb.on .tx'); if (th) th.textContent = t.value.slice(0, 40) || '—'; }
+      if (t.dataset.live === 'thumb') { const note = $('#staleNote'); if (note) note.hidden = !EBVoice.stale(story().pages[sel.page], story().kind); const th = $('.thumb.on .tx'); if (th) th.textContent = t.value.slice(0, 40) || '—'; }
       if (/^(title_ta|sections\.\d+\.title_ta)$/.test(t.dataset.path)) renderSide();
     }
   });
+  document.addEventListener('input', e => { const k = e.target.dataset?.col; if (k) { book.custom = { ...book.custom, [k]: e.target.value }; save(); } });
   document.addEventListener('change', e => {
     const t = e.target;
+    if (t.dataset.col) return renderSide();
+    if (t.dataset.feature) { book.features = { ...book.features, [t.dataset.feature]: t.checked }; return save(); }
+    if (t.id === 'voiceScope' || t.id === 'voiceRedo') return voiceCount();
     if (t.tagName === 'SELECT' && t.dataset.path) { setP(t.dataset.path, t.dataset.num != null ? +t.value : t.value); save(); if (t.dataset.rerender != null) renderAll(); }
     if (t.dataset.ans) { setP(t.dataset.ans + '.answer', +t.value); save(); }
     if (t.dataset.check) { setP(t.dataset.check, t.checked); save(); }
@@ -261,7 +282,9 @@
     if (d.img != null && !e.target.closest('.rm')) { const f = await pick('image/*'); if (f) { setP(d.img, await loadImage(f)); save(); renderAll(); } return; }
     if (d.sel) { const [s, i] = d.sel.split(':').map(Number); if (e.target.closest('.mini')) return; sel = { sec: s, st: i, page: 0, tab: sel.tab }; renderAll(); return; }
     if (d.type) { book.type = d.type; if (d.type === 'single') sel = { sec: 0, st: 0, page: 0, tab: sel.tab }; save(); renderAll(); return; }
-    if (d.theme) { book.theme = d.theme; save(); renderSide(); return; }
+    if (d.colQuick) { book.custom = { ...book.custom, bg: d.colQuick }; save(); renderSide(); return; }
+    if (d.colAuto) { book.custom = { ...book.custom, [d.colAuto]: '' }; save(); renderSide(); return; }
+    if (d.theme) { if (d.theme === 'custom' && !book.custom) book.custom = { ...EBTheme.DEFAULT }; book.theme = d.theme; save(); renderSide(); return; }
     if (d.lang) { book.lang = d.lang; save(); renderAll(); return; }
     if (d.dens) { book.animDensity = d.dens; save(); renderSide(); return; }
     if (d.tab) { sel.tab = d.tab; renderMain(); return; }
@@ -271,8 +294,9 @@
     if (d.addPage != null) { st.pages.splice(sel.page + 1, 0, newPage()); sel.page++; save(); renderAll(); }
     if (d.pageDel != null && st.pages.length > 1) { if (!confirmInline(t, 'Delete page?')) return; st.pages.splice(sel.page, 1); save(); renderAll(); }
     if (d.pageMv) { const j = sel.page + +d.pageMv; if (j >= 0 && j < st.pages.length) { [st.pages[sel.page], st.pages[j]] = [st.pages[j], st.pages[sel.page]]; sel.page = j; save(); renderMain(); } }
-    if (d.audio) { const f = await pick('audio/*'); if (f) { if (f.size > 8e6) toast('That audio file is over 8 MB. Please compress it to MP3 first.'); else { setP(d.audio + '.audio', await readFile(f)); save(); renderMain(); } } }
-    if (d.audioRm) { setP(d.audioRm + '.audio', ''); save(); renderMain(); }
+    if (d.audio) { const f = await pick('audio/*'); if (f) { if (f.size > 8e6) toast('That audio file is over 8 MB. Please compress it to MP3 first.'); else { setP(d.audio + '.audio', await readFile(f)); delete getP(d.audio).audio_ai; save(); renderMain(); } } }
+    if (d.audioRm) { setP(d.audioRm + '.audio', ''); delete getP(d.audioRm).audio_ai; save(); renderMain(); }
+    if (d.audioRmEn) { const pg = getP(d.audioRmEn); delete pg.audio_en; delete pg.audio_en_ai; save(); renderMain(); }
     if (d.bulk != null) {
       const txt = $('#bulk').value.trim(); if (!txt) return;
       const parts = txt.split(/\n\s*-{3,}\s*\n/).map(s => s.trim()).filter(Boolean);
@@ -304,6 +328,10 @@
     if (cmd === 'close-preview') { $('#preview').hidden = true; $('#frame').srcdoc = ''; }
     if (cmd === 'export') { const kb = new Blob([JSON.stringify(book)]).size / 1024 * .78 + 90; $('#exportSize').textContent = `Estimated size: about ${kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB'}`; syncExportOpts(); $('#exportDlg').hidden = false; }
     if (cmd === 'close-export') $('#exportDlg').hidden = true;
+    if (cmd === 'voice') openVoice(d.scope);
+    if (cmd === 'close-voice') closeVoice();
+    if (cmd === 'make-voice') makeVoice(voiceJobs());
+    if (cmd === 'guided') { $('#fileMenu').hidden = true; EBWizard.open(); }
     if (cmd === 'do-export') {
       const kind = document.querySelector('[name=fmt]:checked').value;
       t.disabled = true; const old = t.textContent; t.textContent = 'Preparing…';
@@ -333,7 +361,7 @@
   document.addEventListener('dragover', e => { const z = e.target.closest('[data-img]'); if (z) { e.preventDefault(); z.classList.add('over'); } });
   document.addEventListener('dragleave', e => { const z = e.target.closest('[data-img]'); if (z) z.classList.remove('over'); });
   document.addEventListener('drop', async e => { const z = e.target.closest('[data-img]'); if (!z) return; e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) { setP(z.dataset.img, await loadImage(f)); save(); renderAll(); } });
-  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-sel],[data-img]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') { $('#preview').hidden = true; $('#exportDlg').hidden = true; $('#versionsDlg').hidden = true; } if (e.key === 'Enter' && e.target.id === 'verName') $('[data-cmd=ver-save]').click(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-sel],[data-img]')) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') { if (!$('#voiceDlg').hidden) closeVoice(); $('#preview').hidden = true; $('#exportDlg').hidden = true; $('#versionsDlg').hidden = true; } if (e.key === 'Enter' && e.target.id === 'verName') $('[data-cmd=ver-save]').click(); });
 
   function syncExportOpts() { const k = document.querySelector('[name=fmt]:checked').value; $('#scormOpts').hidden = !k.startsWith('scorm'); }
   document.addEventListener('change', e => { if (e.target.name === 'fmt') syncExportOpts(); });
@@ -344,6 +372,38 @@
     $('#preview').hidden = false;
   }
   $('#devices').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#devices').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('#frame').style.width = b.dataset.w; });
+
+  // AI voice
+  let voiceStop = null;
+  const pagesOf = scope => {
+    const single = book.type === 'single', s = single ? book.sections[0].stories[0] : story();
+    if (scope === 'page') return s?.pages[sel.page] ? [{ page: s.pages[sel.page], kind: s.kind }] : [];
+    const list = scope === 'story' || single ? (s ? [s] : []) : book.sections.flatMap(x => x.stories);
+    return list.flatMap(x => x.pages.map(page => ({ page, kind: x.kind })));
+  };
+  const voiceJobs = () => EBVoice.jobs(pagesOf($('#voiceScope').value), { bi: book.lang === 'bi', redo: $('#voiceRedo').checked || $('#voiceScope').value === 'page' });
+  function voiceCount() {
+    const js = voiceJobs(), n = js.length, scope = $('#voiceScope').value;
+    $('#voiceCount').textContent = n ? `${n} recording${n > 1 ? 's' : ''} to make, about ${EBVoice.chars(js).toLocaleString()} characters.` : scope === 'page' ? 'This page has no text, or it already has your own MP3.' : 'Nothing to make: every page with text already has audio.';
+    $('[data-cmd=make-voice]').disabled = !n;
+  }
+  function openVoice(scope = 'book') {
+    $('#voicePanel').innerHTML = EBVoice.panel(book.lang === 'bi'); $('#voiceScope').value = scope; $('#voiceRedo').checked = false; $('#voiceBar').hidden = true;
+    voiceCount(); $('#voiceDlg').hidden = false;
+  }
+  function closeVoice() { voiceStop?.abort(); $('#voiceDlg').hidden = true; }
+  async function makeVoice(js) {
+    if (!EBVoice.ready()) { $('#voiceCount').textContent = 'Add your key and choose a voice above first.'; return; }
+    const btn = $('[data-cmd=make-voice]'), bar = $('#voiceBar'), target = book; btn.disabled = true; bar.hidden = false; voiceStop = new AbortController();
+    const signal = voiceStop.signal;
+    const r = await EBVoice.run(js, { signal, onProgress: (k, n) => { $('#voiceCount').textContent = k < n ? `Making recording ${k + 1} of ${n}…` : 'Finishing…'; $('i', bar).style.width = (k / n * 100) + '%'; } });
+    btn.disabled = false; bar.hidden = true; voiceStop = null;
+    if (book !== target) return;
+    if (r.done) { if (!book.voice || book.voice === 'device' || book.voice === 'off') book.voice = 'ai'; save(); renderAll(); }
+    const msg = r.error ? `${r.done} of ${r.total} made. ${r.error.message}` : `${r.done} recording${r.done === 1 ? '' : 's'} made`;
+    if (signal.aborted || (!r.error && r.done)) { $('#voiceDlg').hidden = true; toast(msg); }
+    else { voiceCount(); $('#voiceCount').textContent = msg; }
+  }
 
   // versions (named snapshots kept in this browser)
   async function saveVersion(name) {
@@ -365,10 +425,24 @@
   function slug() { return (book.title_en || 'ebook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ebook'; }
   function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
+  // used by js/wizard.js
+  window.EBBuilder = {
+    KINDS, ACTS, ACT_NEW, FEATURES, THEMES, newBook, newPage, loadImage, pick, toast, esc,
+    current: () => book,
+    async replace(b, { voice } = {}) {
+      try { await saveVersion('Before guided setup (auto)'); } catch (e) { toast('Could not keep a copy of the old book. Browser storage may be full.'); return false; }
+      book = b; sel = { sec: 0, st: 0, page: 0, tab: 'pages' }; save(); renderAll();
+      if (voice) { openVoice('book'); makeVoice(voiceJobs()); }
+      return true;
+    }
+  };
+
   // boot
   (async () => {
     try { book = await DB.get('book'); } catch { book = null; }
+    const first = !book;
     if (!book) { try { book = await fetch('samples/nop-sample.json').then(r => r.json()); } catch { book = newBook(); } }
     renderAll();
+    if (first) EBWizard.open(true);
   })();
 })();

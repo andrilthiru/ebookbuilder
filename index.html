@@ -16,6 +16,7 @@
     <div class="menu">
       <button class="btn ghost" id="fileBtn" aria-haspopup="true">File ▾</button>
       <div class="menu-list" id="fileMenu" hidden>
+        <button data-cmd="guided">New book, step by step</button>
         <button data-cmd="new">New empty book</button>
         <button data-cmd="sample">Load sample (NOP)</button>
         <hr>
@@ -23,6 +24,7 @@
         <button data-cmd="save">Save project file (.json)</button>
       </div>
     </div>
+    <button class="btn ghost" data-cmd="guided">Guided setup</button>
     <button class="btn ghost" data-cmd="versions">Versions</button>
     <button class="btn ghost" data-cmd="preview">Preview</button>
     <button class="btn primary" data-cmd="export">Export e-book</button>
@@ -73,6 +75,23 @@
   </div>
 </div>
 
+<div class="modal small" id="voiceDlg" hidden>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-label="AI voice">
+    <h2>AI voice</h2>
+    <div id="voicePanel"></div>
+    <hr class="rule">
+    <div class="grid2">
+      <label class="field"><span>Make audio for</span><select id="voiceScope"><option value="page">This page</option><option value="story">This story</option><option value="book">Whole book</option></select></label>
+      <label class="row help" style="align-self:end;padding-bottom:8px"><input type="checkbox" id="voiceRedo"> Remake pages that already have AI audio</label>
+    </div>
+    <p class="help" id="voiceCount" role="status"></p>
+    <div class="bar" id="voiceBar" hidden><i></i></div>
+    <div class="row end"><button class="btn ghost" data-cmd="close-voice">Close</button><button class="btn primary" data-cmd="make-voice">Make audio</button></div>
+  </div>
+</div>
+
+<div class="modal wz" id="wizard" hidden></div>
+
 <input type="file" id="filePick" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="js/themes.js"></script>
@@ -80,7 +99,10 @@
 <script src="js/theme-cultural.js"></script>
 <script src="js/theme-library.js"></script>
 <script src="js/ambient.js"></script>
+<script src="js/custom-theme.js"></script>
+<script src="js/voice.js"></script>
 <script src="js/compose.js"></script>
 <script src="js/builder.js"></script>
+<script src="js/wizard.js"></script>
 </body>
 </html>

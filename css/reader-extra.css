@@ -76,3 +76,6 @@ body{--fs:1}
 .page.full{place-items:safe center}
 .done-tick{color:var(--good);font-weight:800}
 .cover .art{max-height:30vh;width:auto;aspect-ratio:16/10}.cover h1{margin-top:4px}
+
+/* Keep Listen in view when the text is longer than the panel. */
+.text>.read{position:sticky;bottom:0;flex:none;z-index:2}
